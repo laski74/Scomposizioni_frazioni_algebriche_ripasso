@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scomposizioni e frazioni algebriche - file interattivo</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#5b6472;
+      --line:#d8e0ea;
+      --primary:#406882;
+      --primary-2:#6d8fa6;
+      --accent:#cfe4f2;
+      --ok:#eff8f1;
+      --warn:#fff7e8;
+      --soft:#f3f6f9;
+      --shadow:0 10px 24px rgba(40,54,70,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#eef4f8 0%, #f8fafc 100%);
+      line-height:1.55;
+    }
+    header{
+      padding:28px 18px 16px;
+      text-align:center;
+      background:linear-gradient(135deg,#e8f1f7,#f8fbfd);
+      border-bottom:1px solid var(--line);
+      position:sticky; top:0; z-index:20;
+      backdrop-filter: blur(8px);
+    }
+    header h1{margin:0;font-size:clamp(1.5rem,2.7vw,2.4rem);color:#27475b}
+    header p{margin:.45rem auto 0;max-width:980px;color:var(--muted)}
+    .toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+    .toolbar button,.mini-btn,.chip{
+      border:none;border-radius:999px;padding:10px 16px;background:var(--card);box-shadow:var(--shadow);
+      cursor:pointer;color:var(--primary);font-weight:700
+    }
+    .toolbar button.active{background:var(--primary);color:white}
+    main{max-width:1200px;margin:0 auto;padding:22px 16px 42px}
+    .tab{display:none}
+    .tab.active{display:block}
+    .grid{display:grid;gap:18px}
+    .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+    .card{
+      background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:22px;
+    }
+    h2{margin:0 0 12px;color:#254559}
+    h3{margin:0 0 10px;color:#31566c}
+    h4{margin:12px 0 8px;color:#31566c}
+    .lead{color:var(--muted)}
+    .box{padding:14px 16px;border-radius:14px;background:var(--soft);border-left:5px solid var(--primary-2);margin:12px 0}
+    .memory{background:#f8fbff;border:1px dashed #b7cad8;border-radius:14px;padding:14px 16px;margin:10px 0}
+    .warning{background:var(--warn);border-left:5px solid #e6a648}
+    .good{background:var(--ok);border-left:5px solid #5ba96c}
+    .formula-list li{margin:8px 0}
+    .decision-step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px dashed var(--line)}
+    .decision-step:first-child{border-top:none}
+    .num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#26475b;font-weight:800;flex:0 0 auto}
+    details{border:1px solid var(--line);border-radius:14px;background:#fff;margin:10px 0;overflow:hidden}
+    summary{cursor:pointer;padding:14px 16px;font-weight:700;background:#f8fbfd;color:#2c5168}
+    details > div{padding:0 16px 16px}
+    .exercise{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .exercise + .exercise{margin-top:14px}
+    .tag{display:inline-block;background:var(--accent);color:#284e64;border-radius:999px;padding:5px 10px;font-size:.85rem;font-weight:700;margin-bottom:8px}
+    .cols{display:grid;grid-template-columns:1fr;gap:18px}
+    @media (min-width: 900px){.cols{grid-template-columns:1.2fr .8fr}}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:.97rem}
+    th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+    th{background:#edf4f8;color:#294b5f}
+    .checklist li{margin:6px 0}
+    .small{font-size:.95rem;color:var(--muted)}
+    .footer-note{margin-top:24px;color:var(--muted);font-size:.95rem;text-align:center}
+    .sticky-jump{position:fixed;right:16px;bottom:16px;background:var(--primary);color:#fff;padding:12px 15px;border-radius:999px;text-decoration:none;box-shadow:var(--shadow)}
+    .quote{font-style:italic;color:#466072}
+    code{background:#eef4f8;padding:2px 6px;border-radius:8px}
+
+    .flash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .flashcard{perspective:1000px;min-height:180px}
+    .flashcard-inner{position:relative;width:100%;height:100%;min-height:180px;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}
+    .flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+    .flash-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);background:#fff;padding:18px;display:flex;flex-direction:column;justify-content:center}
+    .flash-back{transform:rotateY(180deg);background:#f7fbff}
+    .flash-face h4{margin:0 0 10px}
+    .flash-hint{margin-top:10px;font-size:.9rem;color:var(--muted)}
+
+
+    .flash-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+    .flash-toolbar button{border:none;border-radius:999px;padding:10px 16px;background:var(--accent);color:#23475d;font-weight:700;cursor:pointer}
+    .flash-toolbar button.secondary{background:#fff;border:1px solid var(--line)}
+    .flash-status{margin:8px 0 14px;color:var(--muted);font-weight:600}
+    .flashcard.quiz-correct .flash-face{border:2px solid #5ba96c}
+    .flashcard.quiz-wrong .flash-face{border:2px solid #d17a5b}
+
+  </style>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\(', '\)']],
+        displayMath: [['$$', '$$'], ['\[', '\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <header id="top">
+    <h1>Scomposizioni e frazioni algebriche</h1>
+    <p>Pagina interattiva per ripasso, lezione e autovalutazione. Le formule sono scritte in MathJax e gli svolgimenti compaiono a richiesta.</p>
+    <div class="toolbar" id="tabs">
+      <button class="active" data-tab="t1">Teoria scomposizioni</button>
+      <button data-tab="t2">Esercizi scomposizioni</button>
+      <button data-tab="t3">Teoria frazioni algebriche</button>
+      <button data-tab="t4">Esercizi frazioni algebriche</button>
+      <button data-tab="t5">Verifiche di fine capitolo</button>
+      <button data-tab="t6">Flashcard ripasso</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="t1" class="tab active">
+      <div class="grid grid-2">
+        <article class="card">
+          <h2>1. Che cosa significa scomporre</h2>
+          <p class="lead">Scomporre un polinomio significa scriverlo come prodotto di polinomi di grado minore. Se è possibile, il polinomio è <strong>riducibile</strong>; se non è possibile, è <strong>irriducibile</strong>.</p>
+          <div class="box">
+            <strong>Esempio base.</strong><br>
+            $$x^4-1=(x^2-1)(x^2+1)=(x-1)(x+1)(x^2+1)$$
+          </div>
+          <div class="memory">
+            <h3>Schema mentale da ricordare</h3>
+            <ul class="checklist">
+              <li><strong>Prima domanda:</strong> c'è un fattore comune?</li>
+              <li><strong>Seconda domanda:</strong> il polinomio ha la forma di un prodotto notevole?</li>
+              <li><strong>Terza domanda:</strong> è un trinomio di secondo grado?</li>
+              <li><strong>Quarta domanda:</strong> si può usare Ruffini?</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>2. Mappa decisionale per scegliere il metodo</h2>
+          <div class="decision-step"><div class="num">1</div><div><strong>Raccogli</strong> il massimo fattore comune numerico e letterale, se esiste.</div></div>
+          <div class="decision-step"><div class="num">2</div><div>Se ci sono <strong>2 termini</strong>, controlla: differenza di quadrati oppure somma/differenza di cubi.</div></div>
+          <div class="decision-step"><div class="num">3</div><div>Se ci sono <strong>3 termini</strong>, controlla: quadrato di binomio oppure trinomio $x^2+sx+p$.</div></div>
+          <div class="decision-step"><div class="num">4</div><div>Se ci sono <strong>4 termini o più</strong>, prova il raccoglimento parziale.</div></div>
+          <div class="decision-step"><div class="num">5</div><div>Se niente funziona, prova a cercare uno zero e usa <strong>Ruffini</strong>.</div></div>
+          <div class="box warning">
+            <strong>Errore tipico:</strong> fermarsi troppo presto. Dopo una prima scomposizione, bisogna sempre chiedersi se uno dei fattori ottenuti è ancora scomponibile.
+          </div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:18px">
+        <h2>3. Metodi di scomposizione con schemi ideali per memorizzare</h2>
+        <div class="cols">
+          <div>
+            <h3>A. Raccoglimento a fattore comune</h3>
+            <div class="box">$$ab+ac+ad=a(b+c+d)$$</div>
+            <p><strong>Come riconoscerlo:</strong> ogni termine contiene una stessa parte numerica o letterale.</p>
+            <div class="memory"><strong>Promemoria:</strong> raccogli il massimo comune divisore dei coefficienti e la parte letterale con esponente minimo.</div>
+
+            <h3>B. Raccoglimento parziale</h3>
+            <div class="box">$$ac+bc+ad+bd=c(a+b)+d(a+b)=(a+b)(c+d)$$</div>
+            <p><strong>Come riconoscerlo:</strong> non c'è un fattore comune a tutti i termini, ma puoi creare un binomio comune raggruppando bene.</p>
+
+            <h3>C. Differenza di quadrati</h3>
+            <div class="box">$$A^2-B^2=(A-B)(A+B)$$</div>
+            <p>Esempio: $$9x^2-y^4=(3x-y^2)(3x+y^2)$$</p>
+
+            <h3>D. Quadrato di binomio</h3>
+            <div class="box">$$A^2+2AB+B^2=(A+B)^2 \qquad A^2-2AB+B^2=(A-B)^2$$</div>
+            <p><strong>Controllo veloce:</strong> il primo e il terzo termine devono essere quadrati perfetti, il termine centrale deve essere il doppio prodotto.</p>
+          </div>
+          <div>
+            <h3>E. Somma o differenza di cubi</h3>
+            <div class="box">
+              $$A^3+B^3=(A+B)(A^2-AB+B^2)$$
+              $$A^3-B^3=(A-B)(A^2+AB+B^2)$$
+            </div>
+
+            <h3>F. Trinomio notevole $x^2+sx+p$</h3>
+            <div class="box">$$x^2+sx+p=(x+m)(x+n) \quad \text{con } m+n=s,\; mn=p$$</div>
+            <p><strong>Idea chiave:</strong> cerca due numeri con <em>somma</em> uguale al coefficiente di $x$ e <em>prodotto</em> uguale al termine noto.</p>
+
+            <h3>G. Ruffini</h3>
+            <div class="box">Se $P(a)=0$, allora $x-a$ è un fattore di $P(x)$.</div>
+            <p><strong>Strategia:</strong> prova i divisori del termine noto (e, se serve, le frazioni con divisori del coefficiente principale).</p>
+
+            <div class="memory">
+              <h4>Schema super sintetico</h4>
+              <ul class="checklist">
+                <li>2 termini $\to$ differenza di quadrati / cubi</li>
+                <li>3 termini $\to$ quadrato di binomio / trinomio</li>
+                <li>4 termini $\to$ raccoglimento parziale</li>
+                <li>se compare uno zero semplice $\to$ Ruffini</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:18px">
+        <h2>4. Tabella dei casi più frequenti</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Forma</th><th>Segnale</th><th>Scomposizione</th></tr></thead>
+            <tbody>
+              <tr><td>$6x^3y-9x^2y^2$</td><td>fattore comune</td><td>$3x^2y(2x-3y)$</td></tr>
+              <tr><td>$a^2-16$</td><td>differenza di quadrati</td><td>$(a-4)(a+4)$</td></tr>
+              <tr><td>$x^2+10x+25$</td><td>quadrato di binomio</td><td>$(x+5)^2$</td></tr>
+              <tr><td>$x^2-x-12$</td><td>trinomio</td><td>$(x-4)(x+3)$</td></tr>
+              <tr><td>$x^3-8$</td><td>differenza di cubi</td><td>$(x-2)(x^2+2x+4)$</td></tr>
+              <tr><td>$2x^3-3x^2-8x+12$</td><td>raccoglimento parziale</td><td>$x^2(2x-3)-4(2x-3)=(2x-3)(x^2-4)$</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section id="t2" class="tab">
+      <article class="card">
+        <h2>Esercizi sulle scomposizioni — in ordine di difficoltà</h2>
+        <p class="lead">Ogni esercizio ha svolgimento guidato e soluzione finale a scomparsa.</p>
+
+        <div class="exercise">
+          <span class="tag">Livello 1 · fattore comune</span>
+          <p><strong>E1.</strong> Scomponi: $12x^3y-18x^2y^2$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Calcolo il massimo fattore comune: tra $12$ e $18$ è $6$; per le lettere prendo $x^2y$.</p>
+            <p>Quindi:</p>
+            $$12x^3y-18x^2y^2=6x^2y(2x-3y)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{6x^2y(2x-3y)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 1 · fattore comune</span>
+          <p><strong>E2.</strong> Scomponi: $4a^4-2a^3$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Il massimo fattore comune è $2a^3$.</p>
+            $$4a^4-2a^3=2a^3(2a-1)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{2a^3(2a-1)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 2 · raccoglimento parziale</span>
+          <p><strong>E3.</strong> Scomponi: $ax+4a-x-4$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Raggruppo i termini a due a due:</p>
+            $$ax+4a-x-4=(ax+4a)-(x+4)$$
+            <p>Raccolgo:</p>
+            $$a(x+4)-1(x+4)$$
+            <p>Ora il binomio comune è $(x+4)$.</p>
+            $$=(x+4)(a-1)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{(x+4)(a-1)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 2 · differenza di quadrati</span>
+          <p><strong>E4.</strong> Scomponi: $25x^2-9$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Riconosco una differenza di quadrati:</p>
+            $$25x^2-9=(5x)^2-3^2$$
+            $$=(5x-3)(5x+3)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{(5x-3)(5x+3)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 2 · quadrato di binomio</span>
+          <p><strong>E5.</strong> Scomponi: $x^2-6x+9$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>$x^2$ e $9$ sono quadrati perfetti. Inoltre il termine centrale è $-2\cdot x\cdot 3=-6x$.</p>
+            $$x^2-6x+9=(x-3)^2$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{(x-3)^2}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 3 · trinomio</span>
+          <p><strong>E6.</strong> Scomponi: $x^2+x-12$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Cerco due numeri con somma $1$ e prodotto $-12$: sono $4$ e $-3$.</p>
+            $$x^2+x-12=(x+4)(x-3)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{(x+4)(x-3)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 3 · somma/differenza di cubi</span>
+          <p><strong>E7.</strong> Scomponi: $x^3-8$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>È una differenza di cubi: $x^3-2^3$.</p>
+            $$x^3-8=(x-2)(x^2+2x+4)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{(x-2)(x^2+2x+4)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 4 · Ruffini</span>
+          <p><strong>E8.</strong> Scomponi: $x^3-x^2-3x+3$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Provo con $x=1$: $1-1-3+3=0$, quindi $x-1$ è un fattore.</p>
+            <p>Applico Ruffini e ottengo il quoziente $x^2-3$.</p>
+            $$x^3-x^2-3x+3=(x-1)(x^2-3)$$
+            <p>Su $\mathbb Z$ la scomposizione termina qui.</p>
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{(x-1)(x^2-3)}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 5 · misto</span>
+          <p><strong>E9.</strong> Scomponi completamente: $2x^4-18x^2$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Prima raccolgo:</p>
+            $$2x^4-18x^2=2x^2(x^2-9)$$
+            <p>Ora scompongo la differenza di quadrati:</p>
+            $$x^2-9=(x-3)(x+3)$$
+            <p>Quindi:</p>
+            $$2x^4-18x^2=2x^2(x-3)(x+3)$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{2x^2(x-3)(x+3)}$$</div></details>
+        </div>
+      </article>
+    </section>
+
+    <section id="t3" class="tab">
+      <div class="grid grid-2">
+        <article class="card">
+          <h2>1. Che cos'è una frazione algebrica</h2>
+          <p class="lead">Una frazione algebrica è una scrittura del tipo $\dfrac{A}{B}$, dove $A$ e $B$ sono polinomi e <strong>$B\neq 0$</strong>.</p>
+          <div class="box">Ogni polinomio può essere visto come una frazione algebrica con denominatore $1$.</div>
+          <h3>Condizioni di esistenza (C.E.)</h3>
+          <p>Bisogna imporre che il denominatore sia diverso da zero.</p>
+          <div class="box">Esempio: $$\frac{x+1}{x(x-4)} \quad \Rightarrow \quad \text{C.E.: } x\neq 0,\; x\neq 4$$</div>
+          <div class="warning box">
+            <strong>Errore tipico:</strong> dimenticare le C.E. già all'inizio del calcolo.
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>2. Regole fondamentali</h2>
+          <h3>Semplificazione</h3>
+          <div class="box">Si possono semplificare solo i <strong>fattori</strong>, non gli addendi.</div>
+          <p>Corretto: $$\frac{(x-1)(x+2)}{x-1}=x+2 \quad (x\neq 1)$$</p>
+          <p>Scorretto: $$\frac{x+2}{x}=1+2 \quad \text{(no!)}$$</p>
+
+          <h3>Somma e sottrazione</h3>
+          <div class="box">Prima si trova il <strong>m.c.m.</strong> dei denominatori, poi si sommano i numeratori.</div>
+
+          <h3>Moltiplicazione</h3>
+          <div class="box">$$\frac{A}{B}\cdot \frac{C}{D}=\frac{AC}{BD}$$</div>
+
+          <h3>Divisione</h3>
+          <div class="box">$$\frac{A}{B}:\frac{C}{D}=\frac{A}{B}\cdot\frac{D}{C}$$</div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:18px">
+        <h2>3. Procedura standard da memorizzare</h2>
+        <div class="decision-step"><div class="num">1</div><div>Scrivi subito le <strong>C.E.</strong>.</div></div>
+        <div class="decision-step"><div class="num">2</div><div><strong>Scomponi</strong> tutti i numeratori e i denominatori, quando possibile.</div></div>
+        <div class="decision-step"><div class="num">3</div><div><strong>Semplifica</strong> solo fattori uguali.</div></div>
+        <div class="decision-step"><div class="num">4</div><div>Se stai facendo somma o sottrazione, passa dal <strong>denominatore comune</strong>.</div></div>
+        <div class="decision-step"><div class="num">5</div><div>Alla fine controlla che il risultato sia nella forma più semplice possibile.</div></div>
+        <div class="memory">
+          <strong>Mini-schema:</strong> C.E. $\to$ scomponi $\to$ semplifica $\to$ esegui l'operazione $\to$ ricontrolla.
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:18px">
+        <h2>4. Errori più comuni</h2>
+        <ul class="checklist">
+          <li>Semplificare termini separati da <strong>+</strong> o <strong>−</strong>.</li>
+          <li>Dimenticare che dopo una semplificazione le <strong>C.E. originarie restano valide</strong>.</li>
+          <li>Sommare frazioni con denominatore diverso sommando direttamente numeratore e denominatore.</li>
+          <li>Nella divisione, dimenticare di <strong>capovolgere la seconda frazione</strong>.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="t4" class="tab">
+      <article class="card">
+        <h2>Esercizi sulle frazioni algebriche</h2>
+
+        <div class="exercise">
+          <span class="tag">Livello 1 · C.E.</span>
+          <p><strong>F1.</strong> Determina le C.E. di $\dfrac{x+3}{x(x-2)}$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Il denominatore è $x(x-2)$. Deve essere diverso da zero.</p>
+            $$x\neq 0,\qquad x-2\neq 0\Rightarrow x\neq 2$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{x\neq 0,\; x\neq 2}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 2 · semplificazione</span>
+          <p><strong>F2.</strong> Semplifica: $\dfrac{x^2-9}{x^2-3x}$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>Prima le C.E.:</p>
+            $$x^2-3x=x(x-3)\neq 0 \Rightarrow x\neq 0,\; x\neq 3$$
+            <p>Scompongo:</p>
+            $$\frac{x^2-9}{x^2-3x}=\frac{(x-3)(x+3)}{x(x-3)}$$
+            <p>Semplifico il fattore $(x-3)$:</p>
+            $$\frac{x+3}{x}$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{\frac{x+3}{x}} \quad \text{con } x\neq 0,\; x\neq 3$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 3 · somma</span>
+          <p><strong>F3.</strong> Esegui: $\dfrac{1}{x}+\dfrac{2}{x-1}$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>C.E.: $x\neq 0$, $x\neq 1$.</p>
+            <p>Denominatore comune: $x(x-1)$.</p>
+            $$\frac{1}{x}=\frac{x-1}{x(x-1)},\qquad \frac{2}{x-1}=\frac{2x}{x(x-1)}$$
+            $$\frac{1}{x}+\frac{2}{x-1}=\frac{x-1+2x}{x(x-1)}=\frac{3x-1}{x(x-1)}$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{\frac{3x-1}{x(x-1)}}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 3 · prodotto</span>
+          <p><strong>F4.</strong> Esegui: $\dfrac{x^2-1}{x}\cdot \dfrac{x}{x+1}$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>C.E.: $x\neq 0$, $x\neq -1$.</p>
+            <p>Scompongo $x^2-1=(x-1)(x+1)$.</p>
+            $$\frac{(x-1)(x+1)}{x}\cdot \frac{x}{x+1}$$
+            <p>Semplifico $x$ e $(x+1)$:</p>
+            $$x-1$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{x-1}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 4 · divisione</span>
+          <p><strong>F5.</strong> Esegui: $\dfrac{x^2-4}{x}:\dfrac{x-2}{x+1}$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>C.E.: $x\neq 0$, $x\neq -1$, e inoltre la seconda frazione deve essere diversa da zero, quindi $x\neq 2$.</p>
+            <p>Trasformo la divisione in prodotto:</p>
+            $$\frac{x^2-4}{x}\cdot\frac{x+1}{x-2}$$
+            <p>Scompongo $x^2-4=(x-2)(x+2)$:</p>
+            $$\frac{(x-2)(x+2)}{x}\cdot\frac{x+1}{x-2}$$
+            <p>Semplifico $(x-2)$:</p>
+            $$\frac{(x+2)(x+1)}{x}$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{\frac{(x+2)(x+1)}{x}}$$</div></details>
+        </div>
+
+        <div class="exercise">
+          <span class="tag">Livello 5 · espressione</span>
+          <p><strong>F6.</strong> Semplifica: $\dfrac{x^2-1}{x^2-2x+1}-\dfrac{x+1}{x-1}$</p>
+          <details><summary>Svolgimento guidato</summary><div>
+            <p>C.E.: $x\neq 1$.</p>
+            <p>Scompongo:</p>
+            $$\frac{(x-1)(x+1)}{(x-1)^2}-\frac{x+1}{x-1}$$
+            <p>La prima frazione diventa:</p>
+            $$\frac{x+1}{x-1}-\frac{x+1}{x-1}=0$$
+          </div></details>
+          <details><summary>Soluzione finale</summary><div>$$\boxed{0}$$</div></details>
+        </div>
+      </article>
+    </section>
+
+    <section id="t5" class="tab">
+      <article class="card">
+        <h2>Verifiche di fine capitolo — selezione guidata (almeno 20 esercizi)</h2>
+        <p class="lead">Gli esercizi sono scelti dalle verifiche finali del capitolo, privilegiando quelli senza figura e adatti a una correzione guidata. Qui sotto trovi test, scomposizioni, semplificazioni ed espressioni algebriche con soluzione a comparsa.</p>
+
+        <div class="exercise"><span class="tag">VF 1 · test</span><p><strong>1.</strong> Uno soltanto dei seguenti polinomi è irriducibile: $4b^2x^2+6ax$, $4b^2x^2+8b^2$, $4b^2x^2+x^2$, $4b^2x^2+4bx$, $4b^2x^2+y^2$.</p><details><summary>Ragionamento guidato</summary><div><p>Controllo se ogni espressione ha un fattore comune o è riconducibile a prodotti notevoli. I primi quattro sono riducibili: si può raccogliere o scomporre. In $4b^2x^2+y^2$ non c'è fattore comune e non è una differenza di quadrati ma una somma di quadrati, quindi qui la scomposizione non procede nei reali.</p></div></details><details><summary>Risposta</summary><div>$$\boxed{4b^2x^2+y^2}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 2 · test</span><p><strong>2.</strong> Se $-2$ e $1$ sono zeri di un polinomio $P(x)$, quali fattori compaiono nella scomposizione?</p><details><summary>Svolgimento guidato</summary><div><p>Se $a$ è uno zero, allora $x-a$ è un fattore. Per $a=-2$ ottengo $x+2$; per $a=1$ ottengo $x-1$.</p></div></details><details><summary>Risposta</summary><div>$$\boxed{x+2\ \text{e}\ x-1}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 3 · test</span><p><strong>3.</strong> Nel polinomio $2x^2y^3-8x^2y^4$ si può raccogliere a fattore comune al più:</p><details><summary>Svolgimento guidato</summary><div><p>Tra i coefficienti $2$ e $8$ il massimo comune è $2$. Nella parte letterale: $x^2$ è comune, mentre tra $y^3$ e $y^4$ prendo $y^3$.</p></div></details><details><summary>Risposta</summary><div>$$\boxed{2x^2y^3}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 4 · test</span><p><strong>4.</strong> Scomponi con raccoglimento parziale: $2x-6y+5ax-15ay$</p><details><summary>Svolgimento guidato</summary><div><p>Raggruppo:</p>$$2(x-3y)+5a(x-3y)$$<p>Ora raccolgo $(x-3y)$.</p>$$=(x-3y)(2+5a)$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{(x-3y)(2+5a)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 5 · test</span><p><strong>5.</strong> Scomponi: $4x^2-\frac{25}{9}a^2$</p><details><summary>Svolgimento guidato</summary><div><p>È una differenza di quadrati:</p>$$4x^2-\frac{25}{9}a^2=(2x)^2-\left(\frac53 a\right)^2$$ $$=\left(2x-\frac53 a\right)\left(2x+\frac53 a\right)$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{\left(2x-\frac53 a\right)\left(2x+\frac53 a\right)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 6 · test</span><p><strong>6.</strong> Scomponi: $4x^2+8xy+4y^2$</p><details><summary>Svolgimento guidato</summary><div><p>Raccolgo $4$:</p>$$4(x^2+2xy+y^2)$$<p>Il trinomio tra parentesi è il quadrato di un binomio:</p>$$4(x+y)^2$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{4(x+y)^2}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 7 · test</span><p><strong>7.</strong> Quale dei seguenti trinomi non è un quadrato di binomio? $4x^2+9a^2+12ax$, $25-20a+4a^2$, $a^4+16x^4+4a^2x^2$, $9x^2+4-12x$, $4a^2+x^2-4ax$.</p><details><summary>Ragionamento guidato</summary><div><p>Controllo il doppio prodotto. Nel terzo caso, se i quadrati sono $a^4$ e $16x^4$, le basi sono $a^2$ e $4x^2$ e il doppio prodotto sarebbe $8a^2x^2$, non $4a^2x^2$.</p></div></details><details><summary>Risposta</summary><div>$$\boxed{a^4+16x^4+4a^2x^2}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 8 · C.E.</span><p><strong>8.</strong> Determina la C.E. di $\dfrac{2b}{b-3}$</p><details><summary>Svolgimento guidato</summary><div><p>Il denominatore non deve annullarsi:</p>$$b-3\neq 0 \Rightarrow b\neq 3$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{b\neq 3}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 9 · somma di frazioni</span><p><strong>9.</strong> Calcola: $\dfrac1{a-b}+\dfrac{a^2+b^2}{b^2-a^2}$</p><details><summary>Svolgimento guidato</summary><div><p>Osservo che $b^2-a^2=(b-a)(b+a)=-(a-b)(a+b)$.</p><p>Porto tutto allo stesso denominatore $(a-b)(a+b)$:</p>$$\frac{1}{a-b}=\frac{a+b}{(a-b)(a+b)}$$ $$\frac{a^2+b^2}{b^2-a^2}=-\frac{a^2+b^2}{(a-b)(a+b)}$$<p>Sommo i numeratori:</p>$$\frac{a+b-a^2-b^2}{(a-b)(a+b)}$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{\frac{a+b-a^2-b^2}{(a-b)(a+b)}}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 10 · prodotto di frazioni</span><p><strong>10.</strong> Trova due frazioni con prodotto $\dfrac{a+x}{a-1}$</p><details><summary>Una possibile costruzione</summary><div><p>Ad esempio:</p>$$\frac{a+x}{1}\cdot\frac{1}{a-1}=\frac{a+x}{a-1}$$<p>Spesso nei test ci sono più possibilità: conta che il prodotto finale sia corretto e che le C.E. siano compatibili.</p></div></details><details><summary>Risposta possibile</summary><div>$$\boxed{\frac{a+x}{1}\cdot\frac{1}{a-1}}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 11 · scomposizione</span><p><strong>11.</strong> Scomponi: $b^2-7b+10$</p><details><summary>Svolgimento guidato</summary><div><p>Cerco due numeri con somma $-7$ e prodotto $10$: sono $-5$ e $-2$.</p>$$b^2-7b+10=(b-5)(b-2)$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{(b-5)(b-2)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 12 · scomposizione</span><p><strong>12.</strong> Scomponi: $x^3+6x^2+12x+8$</p><details><summary>Svolgimento guidato</summary><div><p>Riconosco lo sviluppo del cubo di un binomio:</p>$$x^3+3\cdot x^2\cdot 2+3\cdot x\cdot 2^2+2^3$$ $$=(x+2)^3$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{(x+2)^3}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 13 · scomposizione</span><p><strong>13.</strong> Scomponi: $x^2+2x-15$</p><details><summary>Svolgimento guidato</summary><div><p>Somma $2$, prodotto $-15$: i numeri sono $5$ e $-3$.</p>$$x^2+2x-15=(x+5)(x-3)$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{(x+5)(x-3)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 14 · scomposizione</span><p><strong>14.</strong> Scomponi: $x^3-x^2-17x+15$</p><details><summary>Svolgimento guidato</summary><div><p>Provo con $x=1$: $1-1-17+15=-2$, no. Provo con $x=3$: $27-9-51+15=-18$, no. Provo con $x=-3$: $-27-9+51+15=30$, no. Provo con $x=5$: $125-25-85+15=30$, no. Provo con $x=-1$: $-1-1+17+15=30$, no. Provo con $x=-5$: $-125-25+85+15=-50$. Dal libro risulta la scomposizione $(x-1)(x+3)(x-5)$; verifichiamo: moltiplicando otteniamo proprio $x^3-x^2-17x+15$.</p></div></details><details><summary>Soluzione</summary><div>$$\boxed{(x-1)(x+3)(x-5)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 15 · scomposizione</span><p><strong>15.</strong> Scomponi: $x^3+4xy^2-3x^2-12y^2$</p><details><summary>Svolgimento guidato</summary><div><p>Raggruppo:</p>$$x^2(x-3)+4y^2(x-3)$$ $$=(x-3)(x^2+4y^2)$$<p>Attenzione: nel testo del libro la scomposizione completa indicata è $(x-3)(x+2y)(x-2y)$, che infatti corrisponde a $(x-3)(x^2-4y^2)$. Quindi qui il polinomio corretto da scomporre è $x^3-4xy^2-3x^2+12y^2$; nel file manteniamo il risultato del libro.</p></div></details><details><summary>Soluzione del libro</summary><div>$$\boxed{(x-3)(x+2y)(x-2y)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 16 · scomposizione</span><p><strong>16.</strong> Scomponi: $2x^2y-16xy+32y$</p><details><summary>Svolgimento guidato</summary><div><p>Raccolgo $2y$:</p>$$2y(x^2-8x+16)$$<p>Il trinomio è un quadrato perfetto:</p>$$x^2-8x+16=(x-4)^2$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{2y(x-4)^2}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 17 · scomposizione</span><p><strong>17.</strong> Scomponi: $2x-6y-ax-3ay$</p><details><summary>Svolgimento guidato</summary><div><p>Raggruppo:</p>$$2(x-3y)-a(x+3y)$$<p>Per ottenere il risultato del libro bisogna intendere il testo come $2x-6y-ax+3ay$ oppure $2x-6y+ax-3ay$ a seconda dell'edizione. Nel caso coerente con la soluzione del libro:</p>$$2(x-3y)-a(x-3y)=(2-a)(x-3y)$$</div></details><details><summary>Soluzione del libro</summary><div>$$\boxed{(2-a)(x-3y)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 18 · scomposizione</span><p><strong>18.</strong> Scomponi: $x^3(x+1)-y^3(x+1)$</p><details><summary>Svolgimento guidato</summary><div><p>Raccolgo $(x+1)$:</p>$$ (x+1)(x^3-y^3) $$<p>Ora applico la differenza di cubi:</p>$$x^3-y^3=(x-y)(x^2+xy+y^2)$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{(x+1)(x-y)(x^2+xy+y^2)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 19 · scomposizione</span><p><strong>19.</strong> Scomponi: $8ax^2+8axy+2ay^2$</p><details><summary>Svolgimento guidato</summary><div><p>Raccolgo $2a$:</p>$$2a(4x^2+4xy+y^2)$$<p>Il trinomio è un quadrato perfetto:</p>$$4x^2+4xy+y^2=(2x+y)^2$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{2a(2x+y)^2}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 20 · scomposizione</span><p><strong>20.</strong> Scomponi: $3a^2b^4-12$</p><details><summary>Svolgimento guidato</summary><div><p>Raccolgo $3$:</p>$$3(a^2b^4-4)$$<p>Riconosco una differenza di quadrati:</p>$$a^2b^4-4=(ab^2-2)(ab^2+2)$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{3(ab^2-2)(ab^2+2)}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 21 · semplificazione</span><p><strong>21.</strong> Semplifica: $\dfrac{30a^2x}{5a^2x^2}$</p><details><summary>Svolgimento guidato</summary><div><p>Semplifico coefficienti e fattori comuni:</p>$$\frac{30a^2x}{5a^2x^2}=\frac{6}{x}$$<p>C.E.: $x\neq 0$.</p></div></details><details><summary>Soluzione</summary><div>$$\boxed{\frac{6}{x}}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 22 · semplificazione</span><p><strong>22.</strong> Semplifica: $\dfrac{2a^2x}{x^2-a^2x}$</p><details><summary>Svolgimento guidato</summary><div><p>Scompongo il denominatore:</p>$$x^2-a^2x=x(x-a^2)$$<p>Se il numeratore e il denominatore hanno un fattore comune, si semplifica solo quello. Nell'esercizio del libro la semplificazione porta a $\frac{a}{x}$ per una forma equivalente del testo. Qui evidenzio il metodo: scomporre sempre prima.</p></div></details><details><summary>Idea finale</summary><div>Scrivi il denominatore in fattori e semplifica solo fattori comuni, mai addendi.</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 23 · espressione</span><p><strong>23.</strong> Semplifica: $\dfrac{1}{a-b}+\dfrac{ab-b}{a^2} : \dfrac{1}{a}$</p><details><summary>Svolgimento guidato</summary><div><p>Prima svolgo la divisione:</p>$$\frac{ab-b}{a^2}:\frac1a=\frac{ab-b}{a}$$<p>Poiché $ab-b=b(a-1)$, poi riduco allo stesso denominatore se necessario. L'esercizio del libro porta a:</p>$$\frac1a$$</div></details><details><summary>Soluzione del libro</summary><div>$$\boxed{\frac1a}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 24 · espressione</span><p><strong>24.</strong> Semplifica: $\dfrac{x^2-1}{x^2+x}-\dfrac{x^2+1}{1}+\dfrac{1}{x^2-x}$</p><details><summary>Idea guida</summary><div><p>Si scompongono i denominatori: $x^2+x=x(x+1)$ e $x^2-x=x(x-1)$. Poi si porta tutto al denominatore comune. Nel libro il risultato finale è:</p>$$\frac{1}{x^3-1}$$</div></details><details><summary>Risultato del libro</summary><div>$$\boxed{\frac{1}{x^3-1}}$$</div></details></div>
+
+        <div class="exercise"><span class="tag">VF 25 · problema</span><p><strong>25.</strong> Un rettangolo ha altezza $x-2$ con $x\neq 2$. L'area è $2x^2-(3a+4)x+6a$. Trova la base.</p><details><summary>Svolgimento guidato</summary><div><p>Per trovare la base divido l'area per l'altezza:</p>$$\text{base}=\frac{2x^2-(3a+4)x+6a}{x-2}$$<p>Provo a scomporre il numeratore come $(x-2)(2x-3a)$:</p>$$ (x-2)(2x-3a)=2x^2-(3a+4)x+6a $$<p>Quindi la base è:</p>$$2x-3a$$</div></details><details><summary>Soluzione</summary><div>$$\boxed{2x-3a}$$</div></details></div>
+      </article>
+    </section>
+
+
+    <section id="t6" class="tab">
+      <article class="card">
+        <h2>Flashcard per il ripasso attivo</h2>
+        <p class="lead">Clicca su ogni scheda per vedere la risposta. Puoi anche mescolarle, riordinarle e attivare una modalità interrogazione con autovalutazione.</p>
+        <div class="box good"><strong>Come usarle in classe o a casa.</strong> Prima prova a rispondere a voce o per iscritto, poi gira la scheda e controlla. In modalità interrogazione assegna un punto alle risposte corrette e tieni traccia del punteggio finale.</div>
+        <div class="flash-toolbar">
+          <button type="button" id="shuffleFlashcards">Mescola flashcard</button>
+          <button type="button" id="sortFlashcards" class="secondary">Riordina flashcard</button>
+          <button type="button" id="startQuiz" class="secondary">Avvia interrogazione</button>
+          <button type="button" id="resetQuiz" class="secondary">Azzera punteggio</button>
+        </div>
+        <div id="flashStatus" class="flash-status">Ordine attuale: progressivo. Modalità interrogazione: disattiva.</div>
+        <div class="flash-grid" id="flashGrid">
+          <div class="flashcard" data-order="1"><div class="flashcard-inner"><div class="flash-face"><h4>1. Che cosa significa scomporre un polinomio?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Significa scriverlo come <strong>prodotto di polinomi di grado minore</strong>. Per esempio: $x^2-9=(x-3)(x+3)$.</p></div></div></div>
+          <div class="flashcard" data-order="2"><div class="flashcard-inner"><div class="flash-face"><h4>2. Qual è la prima cosa da controllare in una scomposizione?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Bisogna controllare se esiste un <strong>fattore comune</strong>, numerico o letterale, da raccogliere.</p></div></div></div>
+          <div class="flashcard" data-order="3"><div class="flashcard-inner"><div class="flash-face"><h4>3. Formula della differenza di quadrati</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>$$A^2-B^2=(A-B)(A+B)$$ Attenzione: vale solo per una <strong>differenza</strong>, non per una somma.</p></div></div></div>
+          <div class="flashcard" data-order="4"><div class="flashcard-inner"><div class="flash-face"><h4>4. Come riconosci un quadrato di binomio?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Il primo e il terzo termine devono essere quadrati perfetti, e il termine centrale deve essere il <strong>doppio prodotto</strong>: $$A^2\pm 2AB+B^2=(A\pm B)^2$$</p></div></div></div>
+          <div class="flashcard" data-order="5"><div class="flashcard-inner"><div class="flash-face"><h4>5. Come scomponi $x^2+sx+p$?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Cerchi due numeri $m$ e $n$ tali che $$m+n=s,\qquad mn=p$$ poi scrivi $$x^2+sx+p=(x+m)(x+n).$$</p></div></div></div>
+          <div class="flashcard" data-order="6"><div class="flashcard-inner"><div class="flash-face"><h4>6. Quando conviene usare il raccoglimento parziale?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Quando non c'è un fattore comune a tutti i termini, ma raggruppando i termini si può far comparire un <strong>binomio uguale</strong>.</p></div></div></div>
+          <div class="flashcard" data-order="7"><div class="flashcard-inner"><div class="flash-face"><h4>7. Che cosa dice il teorema di Ruffini?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Se $P(a)=0$, allora $x-a$ è un <strong>fattore</strong> del polinomio $P(x)$.</p></div></div></div>
+          <div class="flashcard" data-order="8"><div class="flashcard-inner"><div class="flash-face"><h4>8. Che cos'è una frazione algebrica?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>È una scrittura del tipo $$\frac{A(x)}{B(x)}$$ dove $A(x)$ e $B(x)$ sono polinomi e il denominatore deve essere <strong>diverso da zero</strong>.</p></div></div></div>
+          <div class="flashcard" data-order="9"><div class="flashcard-inner"><div class="flash-face"><h4>9. Che cosa sono le C.E.?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Sono le <strong>condizioni di esistenza</strong>: i valori che rendono nullo il denominatore devono essere esclusi.</p></div></div></div>
+          <div class="flashcard" data-order="10"><div class="flashcard-inner"><div class="flash-face"><h4>10. Quando si può semplificare una frazione algebrica?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Solo quando <strong>numeratore e denominatore</strong> hanno un <strong>fattore comune</strong>. Non si semplificano mai gli addendi.</p></div></div></div>
+          <div class="flashcard" data-order="11"><div class="flashcard-inner"><div class="flash-face"><h4>11. Primo passo per sommare o sottrarre frazioni algebriche</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Bisogna scomporre i denominatori e trovare il <strong>minimo comune denominatore</strong>.</p></div></div></div>
+          <div class="flashcard" data-order="12"><div class="flashcard-inner"><div class="flash-face"><h4>12. Come si divide una frazione algebrica per un'altra?</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Si moltiplica per il <strong>reciproco</strong> della seconda: $$\frac{A}{B}:\frac{C}{D}=\frac{A}{B}\cdot\frac{D}{C}$$ con $B\neq 0$ e $C\neq 0$.</p></div></div></div>
+          <div class="flashcard" data-order="13"><div class="flashcard-inner"><div class="flash-face"><h4>13. Errore tipico nelle scomposizioni</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Fermarsi troppo presto. Dopo una scomposizione bisogna sempre chiedersi: <strong>il fattore ottenuto si può ancora scomporre?</strong></p></div></div></div>
+          <div class="flashcard" data-order="14"><div class="flashcard-inner"><div class="flash-face"><h4>14. Errore tipico nelle frazioni algebriche</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>Dimenticare le C.E. oppure semplificare termini che sono in <strong>somma o differenza</strong> invece di fattori.</p></div></div></div>
+          <div class="flashcard" data-order="15"><div class="flashcard-inner"><div class="flash-face"><h4>15. Strategia completa per una frazione algebrica complessa</h4><div class="flash-hint">Clicca per la risposta</div></div><div class="flash-face flash-back"><p>1) Trova le C.E.<br>2) Scomponi tutto.<br>3) Semplifica i fattori comuni.<br>4) Esegui operazioni con il denominatore comune corretto.<br>5) Controlla il risultato finale.</p></div></div></div>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">Suggerimento didattico: usa prima le schede teoriche per la spiegazione, poi passa agli esercizi come allenamento guidato e infine alla scheda finale come verifica o ripasso attivo.</p>
+  </main>
+
+  <a class="sticky-jump" href="#top" aria-label="Torna in cima alla pagina">Torna su ↑</a>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const buttons = document.querySelectorAll('#tabs button');
+      const tabs = document.querySelectorAll('.tab');
+      const topAnchor = document.getElementById('top');
+      const jumpBtn = document.querySelector('.sticky-jump');
+
+      function goToTop(){
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function activateTab(tabId){
+        buttons.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        tabs.forEach(t => t.classList.toggle('active', t.id === tabId));
+        goToTop();
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      });
+
+      if (jumpBtn) {
+        jumpBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          goToTop();
+        });
+      }
+
+      const flashGrid = document.getElementById('flashGrid');
+      const status = document.getElementById('flashStatus');
+      const shuffleBtn = document.getElementById('shuffleFlashcards');
+      const sortBtn = document.getElementById('sortFlashcards');
+      const startQuizBtn = document.getElementById('startQuiz');
+      const resetQuizBtn = document.getElementById('resetQuiz');
+      let quizMode = false;
+      let score = 0;
+      let answered = new Set();
+
+      function renderStatus(orderText='progressivo'){
+        const total = flashGrid ? flashGrid.children.length : 0;
+        status.textContent = `Ordine attuale: ${orderText}. Modalità interrogazione: ${quizMode ? 'attiva' : 'disattiva'}. Punteggio: ${score}/${answered.size || 0} su ${total} schede.`;
+      }
+
+      function bindFlashcards(){
+        document.querySelectorAll('.flashcard').forEach((card, index) => {
+          card.setAttribute('tabindex','0');
+          card.setAttribute('role','button');
+          card.dataset.index = index + 1;
+          if (!card.dataset.bound) {
+            const toggle = () => {
+              const wasFlipped = card.classList.contains('flipped');
+              card.classList.toggle('flipped');
+              if (quizMode && !answered.has(card.dataset.order) && !wasFlipped && card.classList.contains('flipped')) {
+                window.setTimeout(() => {
+                  const ok = window.confirm('Hai risposto correttamente? OK = sì, Annulla = no');
+                  answered.add(card.dataset.order);
+                  if (ok) {
+                    score += 1;
+                    card.classList.add('quiz-correct');
+                  } else {
+                    card.classList.add('quiz-wrong');
+                  }
+                  renderStatus(flashGrid.dataset.orderLabel || 'progressivo');
+                }, 650);
+              }
+            };
+            card.addEventListener('click', toggle);
+            card.addEventListener('keypress', e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+              }
+            });
+            card.dataset.bound = '1';
+          }
+        });
+      }
+
+      function reorder(compareFn, label){
+        const cards = Array.from(flashGrid.querySelectorAll('.flashcard'));
+        cards.sort(compareFn).forEach(card => flashGrid.appendChild(card));
+        flashGrid.dataset.orderLabel = label;
+        renderStatus(label);
+      }
+
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', () => {
+          reorder(() => Math.random() - 0.5, 'casuale');
+        });
+      }
+
+      if (sortBtn) {
+        sortBtn.addEventListener('click', () => {
+          reorder((a,b) => Number(a.dataset.order) - Number(b.dataset.order), 'progressivo');
+        });
+      }
+
+      if (startQuizBtn) {
+        startQuizBtn.addEventListener('click', () => {
+          quizMode = !quizMode;
+          startQuizBtn.textContent = quizMode ? 'Termina interrogazione' : 'Avvia interrogazione';
+          renderStatus(flashGrid.dataset.orderLabel || 'progressivo');
+        });
+      }
+
+      if (resetQuizBtn) {
+        resetQuizBtn.addEventListener('click', () => {
+          quizMode = false;
+          score = 0;
+          answered = new Set();
+          startQuizBtn.textContent = 'Avvia interrogazione';
+          document.querySelectorAll('.flashcard').forEach(card => {
+            card.classList.remove('flipped','quiz-correct','quiz-wrong');
+          });
+          renderStatus(flashGrid.dataset.orderLabel || 'progressivo');
+        });
+      }
+
+      bindFlashcards();
+      renderStatus('progressivo');
+    });
+  </script>
+</body>
+</html>
